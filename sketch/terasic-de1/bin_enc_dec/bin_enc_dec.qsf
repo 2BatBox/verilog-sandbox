@@ -216,4 +216,6 @@ set_instance_assignment -name IO_STANDARD LVTTL -to LEDG[7]
 
 set_global_assignment -name VERILOG_FILE bin_enc_dec.v
 set_global_assignment -name SDC_FILE bin_enc_dec.sdc
+set_global_assignment -name RTLV_GROUP_RELATED_NODES OFF
+set_global_assignment -name RTLV_SIMPLIFIED_LOGIC ON
 set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top

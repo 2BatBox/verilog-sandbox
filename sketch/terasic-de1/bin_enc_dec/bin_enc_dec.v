@@ -112,6 +112,7 @@ module bin_enc_dec
 	output [7:0] LEDG
 );
 
-GenericPrefixXor #(.p_WIDTH(10)) enc(SW, LEDR);
+//GenericPrefixXor #(.p_WIDTH(10)) enc(SW, LEDR);
+__GenericPrefixReferencXor#(.p_WIDTH(10)) enc(SW, LEDR);
 
 endmodule

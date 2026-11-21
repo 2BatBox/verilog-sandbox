@@ -16,7 +16,7 @@ module top(
 	);
 	
 localparam CLK_FREQ = 25_000_000;
-localparam BAUD_RATE = 115_200;
+localparam BAUD_RATE = 9_600;
 localparam WIDTH = 8;
 localparam IS_PARITY = 1;
 localparam IS_PARITY_ODD = 1;
@@ -81,3 +81,4 @@ assign LED2 = SW1;
 assign LED3 = w_rx_data_ready;
 
 endmodule
+

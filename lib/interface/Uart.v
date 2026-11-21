@@ -72,7 +72,7 @@ module UartTx
 		parameter IS_PARITY = 1,
 		parameter IS_PARITY_ODD = 0,
 		parameter WIDTH_STOP = 1, // Must be greater than zero.
-		parameter CLK_PERIOD = 4 // Must be greater than one.
+		parameter CLK_PERIOD = 4  // Must be greater than one.
 	)(
 		input i_clk,
 		input i_reset,
@@ -86,6 +86,7 @@ localparam WIDTH_PARITY = IS_PARITY ? 1 : 0;
 localparam WIDTH_PAYLOAD = 1/*start bit*/ + WIDTH_DATA + WIDTH_PARITY;
 localparam WIDTH_TX_TOTAL = WIDTH_PAYLOAD + WIDTH_STOP;
 localparam WIDTH_TX_CNT = $clog2(WIDTH_TX_TOTAL + 1);
+localparam TX_CNT_START = 2**WIDTH_TX_CNT - WIDTH_TX_CNT;
 
 // Bit indeses in payload vector.
 localparam IDX_START = 0;
@@ -124,11 +125,11 @@ always @(posedge i_clk) begin
 		if(w_state_empty) begin
 			if(i_data_ready) begin
 				rv_tx_payload <= wv_tx_payload_next;
-				rv_tx_cnt <= WIDTH_TX_TOTAL;
+				rv_tx_cnt <= TX_CNT_START;
 			end
 		end else if(w_sampler_period) begin
 			rv_tx_payload <= {1'b1, rv_tx_payload[WIDTH_PAYLOAD-1:1]};
-			rv_tx_cnt <= rv_tx_cnt - 1;
+			rv_tx_cnt <= rv_tx_cnt + 1;
 		end
 	end
 end
@@ -138,7 +139,7 @@ endmodule // UartTx
 
 /////////////////////////////////////////////////////
 //
-//  An asynchronous serial receiver.
+//  UART receiver.
 // 
 //  Payload with parity bit.
 //  | Start |Data_0 |Data_1 |Data_2 |  ...  |Data_N |Parity |Sto0 |Sto1 |  ...  |StoN |
@@ -156,15 +157,13 @@ endmodule // UartTx
 //          | < ------------------  WIDTH_PAYLOAD  ------------------------ > |
 //
 /////////////////////////////////////////////////////
-
-
 module UartRx
 	#(
 		parameter WIDTH_DATA = 1, // Must be greater than zero.
 		parameter IS_PARITY = 1,
 		parameter IS_PARITY_ODD = 0,
 		parameter WIDTH_STOP = 1, // Must be greater than zero.
-		parameter CLK_PERIOD = 4 // Must be greater than one.
+		parameter CLK_PERIOD = 4  // Must be greater than one.
 	)(
 		input i_clk,
 		input i_reset,
@@ -193,8 +192,7 @@ reg [1:0] rv_state;
 reg [WIDTH_PAYLOAD-1:0] rv_rx_payload;
 reg [WIDTH_RX_CNT-1:0] rv_rx_cnt;
 
-wire w_state_last = (rv_rx_cnt == 1);
-wire w_state_full = (rv_rx_cnt == 0);
+wire w_state_full = (rv_rx_cnt == WIDTH_PAYLOAD);
 
 wire w_sampler_reset = (i_reset | (~rv_state[1]));
 wire w_sampler_sample;
@@ -222,7 +220,7 @@ always @(posedge i_clk) begin
 
 	if(i_reset) begin
 		rv_state <= STATE_WAIT_LINE;
-		rv_rx_cnt <= WIDTH_PAYLOAD;
+		rv_rx_cnt <= 0;
 	end else begin
 	
 		case(rv_state)
@@ -243,18 +241,18 @@ always @(posedge i_clk) begin
 				end else begin
 					if(w_sampler_sample) begin
 						rv_state <= STATE_RX;		
-						rv_rx_cnt <= WIDTH_PAYLOAD;
+						rv_rx_cnt <= 0;
 					end
 				end
 			end
 			
 			STATE_RX : begin
+				if(w_state_full) begin
+					rv_state <= STATE_WAIT_LINE;
+				end
 				if(w_sampler_sample) begin
 					rv_rx_payload <= {i_rx, rv_rx_payload[WIDTH_PAYLOAD-1:1]};
-					rv_rx_cnt <= (rv_rx_cnt - 1);
-					if(w_state_last) begin
-						rv_state <= STATE_WAIT_LINE;	
-					end
+					rv_rx_cnt <= (rv_rx_cnt + 1);
 				end
 			end
 			
