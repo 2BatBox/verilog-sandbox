@@ -6,29 +6,30 @@ package = sg48
 
 source = top.v
 
-$(target).blif: $(source)
-	yosys -p "synth_ice40 -blif $(target).blif" -q -l $(target).log $(source)
+$(target).json: $(source)
+	yosys -p "synth_ice40 -top top -json $(target).json; write_verilog $(target)-synth.v" -q -l $(target).log $(source)
 	
-$(target).txt: $(target).blif
-	arachne-pnr --device 5k --package $(package) -p ../$(target).pcf -o $(target).txt --post-pack-verilog $(target).v $(target).blif
+$(target).asc: $(target).json ../$(target).pcf
+	nextpnr-ice40 --$(device) --package $(package) --json $(target).json --pcf ../$(target).pcf --asc $(target).asc --write $(target)-packed.json
 	
-$(target).bin: $(target).txt
-	icepack $(target).txt $(target).bin
+$(target).bin: $(target).asc
+	icepack $(target).asc $(target).bin
 
 build: $(target).bin
 
 prog: build
 	../icesprog $(target).bin
 	
-ta: $(target).txt
-	icetime -mt -p top.pcf -P $(package) -d $(device) $(target).txt
+ta: $(target).asc
+	icetime -mt -p ../$(target).pcf -P $(package) -d $(device) $(target).asc
 	
 show:
 	yosys -p 'read_verilog top.v; show top'
 	
 clean:
-	rm -f $(target).blif
+	rm -f $(target).json
 	rm -f $(target).log
-	rm -f $(target).txt
+	rm -f $(target).asc
 	rm -f $(target).bin
-	rm -f $(target).v
+	rm -f $(target)-synth.v
+	rm -f $(target)-packed.json
