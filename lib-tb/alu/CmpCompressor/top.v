@@ -17,11 +17,11 @@ reg unsigned [ARG_WIDTH-1:0] rv_y;
 
 CmpCompressorUnsigned #(.WIDTH(ARG_WIDTH)) uut(.iv_x(rv_x), .iv_y(rv_y), .o_zero(w_zero), .o_equal(w_equal), .o_less(w_less), .o_greater(w_greater));
 
-wire w_zero_ok = ((rv_x == 0) & (rv_y == 0)) == w_zero;
-wire w_equal_ok = (rv_x == rv_y) == w_equal;
-wire w_less_ok = (rv_x < rv_y) == w_less;
-wire w_greater_ok = (rv_x > rv_y) == w_greater;
-wire o_pass = w_zero_ok & w_equal_ok & w_less_ok & w_greater_ok;
+wire w_zero_eq = ((rv_x == 0) & (rv_y == 0)) == w_zero;
+wire w_equal_eq = (rv_x == rv_y) == w_equal;
+wire w_less_eq = (rv_x < rv_y) == w_less;
+wire w_greater_eq = (rv_x > rv_y) == w_greater;
+wire o_pass = w_zero_eq & w_equal_eq & w_less_eq & w_greater_eq;
 
 integer i;
 integer j;
@@ -45,7 +45,7 @@ end
 endmodule // CmpCompressorInstanceUnsigned
 	
 
-	
+/*
 module CmpCompressorInstanceSigned #(
 	parameter ARG_WIDTH = 1
 ) ();
@@ -62,11 +62,11 @@ reg signed [ARG_WIDTH-1:0] rv_y;
 
 CmpCompressorSigned #(.WIDTH(ARG_WIDTH)) uut(.iv_x(rv_x), .iv_y(rv_y), .o_zero(w_zero), .o_equal(w_equal), .o_less(w_less), .o_greater(w_greater));
 
-wire w_zero_ok = ((rv_x == 0) & (rv_y == 0)) == w_zero;
-wire w_equal_ok = (rv_x == rv_y) == w_equal;
-wire w_less_ok = (rv_x < rv_y) == w_less;
-wire w_greater_ok = (rv_x > rv_y) == w_greater;
-wire o_pass = w_zero_ok & w_equal_ok & w_less_ok & w_greater_ok;
+wire w_zero_eq = ((rv_x == 0) & (rv_y == 0)) == w_zero;
+wire w_equal_eq = (rv_x == rv_y) == w_equal;
+wire w_less_eq = (rv_x < rv_y) == w_less;
+wire w_greater_eq = (rv_x > rv_y) == w_greater;
+wire o_pass = w_zero_eq & w_equal_eq & w_less_eq & w_greater_eq;
 
 integer i;
 integer j;
@@ -89,10 +89,12 @@ end
 
 endmodule // CmpCompressorInstanceSigned	
 
+*/
+
 
 module top();
 
-localparam WIDTH_MAX = 3;
+localparam WIDTH_MAX = 5;
 
 CmpCompressorInstanceUnsigned #(.ARG_WIDTH(WIDTH_MAX)) cminst_unsigned();
 //CmpCompressorInstanceSigned #(.ARG_WIDTH(WIDTH_MAX)) cminst_signed();

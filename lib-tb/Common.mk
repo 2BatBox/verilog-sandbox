@@ -1,8 +1,8 @@
 CC = iverilog
-FLAGS = -Wall -g2005-sv
+FLAGS = -Wall -g2005
 INCLUDE = ../../../
 .DEFAULT_GOAL = test
-TOP = top.v
+TOP = $(TEST_BENCH)_tb.v
 
 $(tbench).vpp: $(TOP)
 	$(CC) -I$(INCLUDE) $(FLAGS) -o $(TEST_BENCH).vpp $(TOP) -pRECURSIVE_MOD_LIMIT=64

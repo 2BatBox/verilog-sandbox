@@ -10,12 +10,12 @@ localparam WIDTH_STOP = 2;
 localparam PERIOD = 16;
 localparam ARG_RANGE = 2 ** WIDTH;
 
+reg r_clk = 0;
+reg r_reset = 1;
+
 always begin
 	#1 r_clk = ~r_clk;
 end
-
-reg r_clk = 0;
-reg r_reset = 1;
 
 reg [WIDTH - 1 : 0] rv_tx_data = 0;
 reg r_tx_data_ready = 0;
@@ -79,10 +79,15 @@ begin
 end
 endtask
 
-initial begin
-
 	integer i;
 	
+initial begin
+	$dumpfile("Uart.vcd");
+	$dumpvars(0, top);
+end
+
+initial begin
+
 	@(negedge r_clk)
 	r_reset = 0;
 	@(negedge r_clk)
@@ -96,11 +101,6 @@ initial begin
 	end
 	`assert_pass;
 
-end
-
-initial begin
-	$dumpfile("Uart.vcd");
-	$dumpvars(0, top);
 end
 
 

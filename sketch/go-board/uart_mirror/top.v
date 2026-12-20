@@ -1,6 +1,6 @@
 `default_nettype none
 
-`include "../../../lib/interface/Uart.v"
+`include "../../../lib/interface/UartNew.v"
 `include "../../../lib/io/SyncChain.v"
 `include "../../../lib/driver/Seg7.v"
 
@@ -15,7 +15,7 @@ module top(
 	output S2_A, S2_B, S2_C, S2_D, S2_E, S2_F, S2_G  // Seg7 second
 	);
 	
-localparam CLK_FREQ = 25_000_000;
+localparam CLK_FREQ = 12_500_000;
 localparam BAUD_RATE = 9_600;
 localparam WIDTH = 8;
 localparam IS_PARITY = 1;

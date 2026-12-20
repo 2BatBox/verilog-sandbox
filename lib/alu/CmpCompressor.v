@@ -34,6 +34,7 @@
 // | 11 | 10 |  1 |  0 |
 // | 11 | 11 |  1 |  1 |
 // ---------------------
+
 module __CmpCompressorCellUnsigned
 	(
 	input [1:0] iv_x,
@@ -42,8 +43,11 @@ module __CmpCompressorCellUnsigned
 	output o_y
 	);
 	
-assign o_x = (iv_x[0] & ~iv_y[1]) | (iv_x[1] & ~iv_y[0]) | (iv_x[1] & iv_x[0]) | (iv_x[1] & ~iv_y[1]);
-assign o_y = (iv_y[1] & iv_y[0]) | (~iv_x[0] & iv_y[1]) | (~iv_x[1] & iv_y[0]) | (~iv_x[1] & iv_y[1]);
+// assign o_x = (iv_x[0] & iv_x[1]) | (iv_x[1] & ~iv_y[0]) | (iv_x[0] & ~iv_y[1]) | (iv_x[1] & ~iv_y[1]);
+// assign o_y = (iv_y[0] & iv_y[1]) | (~iv_x[0] & iv_y[1]) | (~iv_x[1] & iv_y[0]) | (~iv_x[1] & iv_y[1]);
+
+assign o_x = (iv_x[0] & (iv_x[1] | ~iv_y[1])) | (iv_x[1] & (~iv_y[0] | ~iv_y[1]));
+assign o_y = (~iv_x[1] & (iv_y[0] | iv_y[1])) | (iv_y[1] & (iv_y[0] | ~iv_x[0]));
 
 endmodule // __CmpCompressorCellUnsigned
 
@@ -131,15 +135,26 @@ generate
 		
 	end else begin
 	
-		genvar p;
-	
 		wire [lwires - 1 : 0] wv_x;
 		wire [lwires - 1 : 0] wv_y;
-	
-		for(p = 0; p < lpairs; p = p + 1) begin : gen_cells
-			localparam idx = p * 2;
-			__CmpCompressorCellUnsigned gen_cells_0(iv_x[idx + 1 : idx], iv_y[idx + 1 : idx], wv_x[p], wv_y[p]);
-		end
+
+// ---------------------------------------------------------------------------
+// Loop generated.
+// ---------------------------------------------------------------------------
+//		genvar p;	
+//		for(p = 0; p < lpairs; p = p + 1) begin : gen_cells
+//			localparam idx = p * 2;
+//			__CmpCompressorCellUnsigned gen_cells_0(iv_x[idx + 1 : idx], iv_y[idx + 1 : idx], wv_x[p], wv_y[p]);
+//		end
+//
+// ---------------------------------------------------------------------------
+
+
+// ---------------------------------------------------------------------------
+// or connection list generated.
+// ---------------------------------------------------------------------------
+		__CmpCompressorCellUnsigned gen_cells_row [lpairs-1 : 0] (iv_x[WIDTH-1-ltail:0], iv_y[WIDTH-1-ltail:0], wv_x[lwires-1-ltail:0], wv_y[lwires-1-ltail:0]);
+// ---------------------------------------------------------------------------
 		
 		if(ltail) begin
 			assign wv_x[lwires - 1] = iv_x[WIDTH - 1];
